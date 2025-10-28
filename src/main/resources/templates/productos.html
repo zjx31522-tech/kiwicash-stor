@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Productos - Kiwicash</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --kiwicash-primary: #2563eb;
+            --kiwicash-secondary: #f59e0b;
+            --kiwicash-accent: #10b981;
+            --kiwicash-dark: #1e293b;
+            --kiwicash-light: #f8fafc;
+            --kiwicash-gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --kiwicash-gradient-secondary: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --kiwicash-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+            --kiwicash-shadow-hover: 0 25px 50px rgba(37, 99, 235, 0.25);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(37, 99, 235, 0.8); }
+        }
+
+        .float-animation { animation: float 3s ease-in-out infinite; }
+        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--kiwicash-light);
+        }
+
+        .navbar-kiwicash {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar-kiwicash.scrolled {
+            background: rgba(255, 255, 255, 0.98) !important;
+            box-shadow: var(--kiwicash-shadow);
+        }
+
+        .navbar-brand-kiwicash {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: var(--kiwicash-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link-kiwicash {
+            position: relative;
+            font-weight: 600;
+            color: var(--kiwicash-dark) !important;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem !important;
+            border-radius: 10px;
+        }
+
+        .nav-link-kiwicash::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--kiwicash-gradient);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link-kiwicash:hover::before,
+        .nav-link-kiwicash.active::before {
+            width: 80%;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 120px 0 80px;
+            margin-bottom: 60px;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--kiwicash-shadow);
+            margin-bottom: 40px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .filter-btn {
+            background: var(--kiwicash-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            background: white;
+            position: relative;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--kiwicash-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--kiwicash-shadow-hover);
+        }
+
+        .product-image {
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        .discount-badge {
+            background: var(--kiwicash-gradient-secondary);
+            color: white;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.9em;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-kiwicash {
+            background: var(--kiwicash-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-kiwicash::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-kiwicash:hover::before {
+            left: 100%;
+        }
+
+        .btn-kiwicash:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        .category-badge {
+            background: var(--kiwicash-light);
+            color: var(--kiwicash-dark);
+            border: 2px solid var(--kiwicash-primary);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-badge:hover,
+        .category-badge.active {
+            background: var(--kiwicash-primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-box {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: var(--kiwicash-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--kiwicash-gradient);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+            font-size: 1.2rem;
+        }
+
+        .scroll-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+        }
+
+        .cart-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 260px;
+            max-width: 320px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1100;
+        }
+
+        .cart-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .cart-toast.success {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .cart-toast.success i {
+            color: #10b981;
+        }
+
+        .cart-toast.error {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .cart-toast.error i {
+            color: #ef4444;
+        }
+
+        .cart-toast span {
+            font-weight: 600;
+            color: var(--kiwicash-dark);
+        }
+
+        @media (max-width: 768px) {
+            .cart-toast {
+                left: 50%;
+                right: initial;
+                transform: translate(-50%, -10px);
+                width: calc(100% - 40px);
+            }
+
+            .cart-toast.show {
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-kiwicash fixed-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-kiwicash" href="/">
+                <i class="fas fa-kiwi-bird me-2 float-animation"></i>Kiwicash
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash active" href="/productos">Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/ofertas">
+                            <span class="badge bg-warning text-dark pulse-glow">🔥 Ofertas</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav ms-auto">
+                    <th:block th:if="${session.usuario != null}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-kiwicash dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2"></i> 
+                                <span th:text="${session.usuario.nombre}"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+                                <li><a class="dropdown-item" href="/perfil"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                                <li><a class="dropdown-item" href="/carrito">
+                                    <i class="fas fa-shopping-cart me-2"></i>Carrito
+                                    <span id="cartCounter"
+                                          class="badge bg-primary ms-2"
+                                          th:classappend="${carrito != null && carrito.totalItems > 0} ? '' : ' d-none'"
+                                          th:text="${carrito != null ? carrito.totalItems : 0}">
+                                    </span>
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </th:block>
+                    
+                    <th:block th:unless="${session.usuario != null}">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-kiwicash" href="/login">
+                                <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-kiwicash ms-3" href="/registro">
+                                <i class="fas fa-user-plus me-2"></i>Registrarse
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8" data-aos="fade-right">
+                    <h1 class="display-4 fw-bold mb-3">Catálogo Completo</h1>
+                    <p class="lead mb-4 opacity-90">Explora nuestra amplia selección de productos tecnológicos de última generación</p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <div class="d-flex align-items-center text-warning">
+                            <i class="fas fa-star me-1"></i>
+                            <i class="fas fa-star me-1"></i>
+                            <i class="fas fa-star me-1"></i>
+                            <i class="fas fa-star me-1"></i>
+                            <i class="fas fa-star me-1"></i>
+                            <span class="ms-2 fw-semibold">4.9/5 (2.4k reseñas)</span>
+                        </div>
+                        <div class="d-flex align-items-center text-light">
+                            <i class="fas fa-shipping-fast me-2"></i>
+                            <span class="fw-semibold">Envío gratis +S/50k</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center" data-aos="fade-left" data-aos-delay="200">
+                    <div class="bg-white rounded-3 p-4 shadow-lg">
+                        <i class="fas fa-laptop-code fa-4x text-primary mb-3"></i>
+                        <h5 class="fw-bold text-dark">Tecnología Premium</h5>
+                        <p class="text-muted mb-0">Las mejores marcas al mejor precio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="container">
+        <div class="filter-section" data-aos="fade-up">
+            <div class="row align-items-center">
+                <div class="col-lg-4 mb-3">
+                    <div class="search-box">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-0" id="searchInput" placeholder="Buscar productos...">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-3">
+                    <div class="d-flex flex-wrap gap-2" id="categoryFilters">
+                        <span class="category-badge active" data-category="all">Todos</span>
+                        <span class="category-badge" data-category="Laptops">Laptops</span>
+                        <span class="category-badge" data-category="Smartphones">Smartphones</span>
+                        <span class="category-badge" data-category="Consolas">Consolas</span>
+                        <span class="category-badge" data-category="Audio">Audio</span>
+                        <span class="category-badge" data-category="Televisores">Televisores</span>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-3">
+                    <select class="form-select" id="sortSelect">
+                        <option value="name">Ordenar por nombre</option>
+                        <option value="price-low">Precio: Menor a Mayor</option>
+                        <option value="price-high">Precio: Mayor a Menor</option>
+                        <option value="newest">Más recientes</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="row g-4" id="productGrid">
+            <div th:each="producto, status : ${productos}" class="col-md-6 col-lg-4 col-xl-3" 
+                 data-category="${producto.categoria}" 
+                 data-price="${producto.precio}"
+                 data-name="${producto.nombre}">
+                <div class="product-card h-100" data-aos="fade-up" th:attr="data-aos-delay=${status.index * 50}">
+                    <div class="position-relative overflow-hidden">
+                        <div th:if="${producto.esOferta}" class="discount-badge">
+                            -<span th:text="${producto.descuento}"></span>%
+                        </div>
+                        <img th:src="${producto.imagenUrl}" 
+                             th:alt="${producto.nombre}" 
+                             class="product-image w-100"
+                             onerror="this.src='https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'">
+                    </div>
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="card-title fw-bold text-dark mb-0" th:text="${producto.nombre}"></h6>
+                            <span class="badge bg-light text-dark border small" th:text="${producto.categoria}"></span>
+                        </div>
+                        <p class="card-text small text-muted flex-grow-1" th:text="${#strings.abbreviate(producto.descripcion, 90)}"></p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}"></span>
+                                <span th:if="${producto.precioOriginal}" class="text-muted text-decoration-line-through small fw-semibold" 
+                                      th:text="'S/' + ${#numbers.formatDecimal(producto.precioOriginal, 1, 2)}"></span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small class="text-muted fw-semibold">
+                                    <i class="fas fa-box me-1"></i>
+                                    <span th:text="'Stock: ' + ${producto.stock}"></span>
+                                </small>
+                                <small class="text-muted fw-semibold">
+                                    <i class="fas fa-tag me-1"></i>
+                                    <span th:text="${producto.marca}"></span>
+                                </small>
+                            </div>
+                            
+                            <form th:action="@{/carrito/agregar}" method="post" class="add-to-cart-form">
+                                <input type="hidden" name="productoId" th:value="${producto.id}">
+                                <input type="hidden" name="cantidad" value="1">
+                                <button type="submit" class="btn-kiwicash w-100">
+                                    <i class="fas fa-cart-plus me-2"></i>Agregar al Carrito
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="text-center py-5 d-none" id="emptyState">
+            <div class="empty-state" data-aos="fade-up">
+                <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted mb-3">No se encontraron productos</h4>
+                <p class="text-muted mb-4">Intenta ajustar tus filtros de búsqueda</p>
+                <button class="btn btn-primary" onclick="resetFilters()">
+                    <i class="fas fa-refresh me-2"></i>Restablecer filtros
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top -->
+    <div class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
+        <i id="cartToastIcon" class="fas fa-check-circle me-2"></i>
+        <span id="cartToastMessage">Producto agregado al carrito</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({ duration: 800, once: true, offset: 100 });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-kiwicash');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll to top
+        const scrollToTop = document.getElementById('scrollToTop');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                scrollToTop.classList.add('show');
+            } else {
+                scrollToTop.classList.remove('show');
+            }
+        });
+
+        scrollToTop.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Filtros y búsqueda
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const categoryBadges = document.querySelectorAll('.category-badge');
+            const sortSelect = document.getElementById('sortSelect');
+            const productGrid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            let currentCategory = 'all';
+            let currentSearch = '';
+            let currentSort = 'name';
+
+            // Filtro por categoría
+            categoryBadges.forEach(badge => {
+                badge.addEventListener('click', function() {
+                    categoryBadges.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.getAttribute('data-category');
+                    filterProducts();
+                });
+            });
+
+            // Búsqueda en tiempo real
+            searchInput.addEventListener('input', function() {
+                currentSearch = this.value.toLowerCase();
+                filterProducts();
+            });
+
+            // Ordenamiento
+            sortSelect.addEventListener('change', function() {
+                currentSort = this.value;
+                sortProducts();
+            });
+
+            function filterProducts() {
+                const products = productGrid.querySelectorAll('.col-md-6');
+                let visibleCount = 0;
+
+                products.forEach(product => {
+                    const category = product.getAttribute('data-category');
+                    const name = product.getAttribute('data-name').toLowerCase();
+                    const matchesCategory = currentCategory === 'all' || category === currentCategory;
+                    const matchesSearch = name.includes(currentSearch);
+
+                    if (matchesCategory && matchesSearch) {
+                        product.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+
+                // Mostrar/ocultar empty state
+                if (visibleCount === 0) {
+                    emptyState.classList.remove('d-none');
+                    productGrid.classList.add('d-none');
+                } else {
+                    emptyState.classList.add('d-none');
+                    productGrid.classList.remove('d-none');
+                    sortProducts();
+                }
+            }
+
+            function sortProducts() {
+                const products = Array.from(productGrid.querySelectorAll('.col-md-6'));
+                
+                products.sort((a, b) => {
+                    const priceA = parseFloat(a.getAttribute('data-price'));
+                    const priceB = parseFloat(b.getAttribute('data-price'));
+                    const nameA = a.getAttribute('data-name').toLowerCase();
+                    const nameB = b.getAttribute('data-name').toLowerCase();
+
+                    switch (currentSort) {
+                        case 'price-low':
+                            return priceA - priceB;
+                        case 'price-high':
+                            return priceB - priceA;
+                        case 'name':
+                            return nameA.localeCompare(nameB);
+                        default:
+                            return 0;
+                    }
+                });
+
+                // Reordenar productos en el DOM
+                products.forEach(product => productGrid.appendChild(product));
+            }
+
+            const cartToast = document.getElementById('cartToast');
+            const cartToastMessage = document.getElementById('cartToastMessage');
+            const cartToastIcon = document.getElementById('cartToastIcon');
+            const cartCounter = document.getElementById('cartCounter');
+            let toastTimeoutId = null;
+
+            function showCartToast(type, message) {
+                if (!cartToast || !cartToastMessage || !cartToastIcon) return;
+                cartToast.classList.remove('show', 'success', 'error');
+                cartToastMessage.textContent = message;
+                cartToastIcon.className = type === 'success'
+                    ? 'fas fa-check-circle me-2'
+                    : 'fas fa-exclamation-triangle me-2';
+                cartToast.classList.add(type);
+                void cartToast.offsetWidth;
+                cartToast.classList.add('show');
+
+                if (toastTimeoutId) {
+                    clearTimeout(toastTimeoutId);
+                }
+                toastTimeoutId = setTimeout(() => {
+                    cartToast.classList.remove('show');
+                }, 2600);
+            }
+
+            const forms = document.querySelectorAll('.add-to-cart-form');
+            forms.forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const button = form.querySelector('button');
+                    if (!button) return;
+
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Agregando...';
+                    button.disabled = true;
+
+                    const formData = new FormData(form);
+                    const params = new URLSearchParams();
+                    formData.forEach((value, key) => {
+                        params.append(key, value);
+                    });
+
+                    try {
+                        const response = await fetch('/carrito/agregar', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: params.toString()
+                        });
+
+                        const data = await response.json().catch(() => ({}));
+
+                        if (!response.ok || !data.success) {
+                            const message = data && data.message ? data.message : 'No se pudo agregar el producto.';
+                            throw new Error(message);
+                        }
+
+                        button.innerHTML = '<i class="fas fa-check me-2"></i>¡Agregado!';
+                        showCartToast('success', data.message || 'Producto agregado al carrito');
+
+                        if (cartCounter && typeof data.totalItems !== 'undefined') {
+                            const totalItems = Number(data.totalItems) || 0;
+                            if (totalItems > 0) {
+                                cartCounter.textContent = totalItems;
+                                cartCounter.classList.remove('d-none');
+                            } else {
+                                cartCounter.textContent = 0;
+                                cartCounter.classList.add('d-none');
+                            }
+                        }
+                    } catch (error) {
+                        const message = error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
+                        button.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Intenta de nuevo';
+                        showCartToast('error', message);
+                    } finally {
+                        setTimeout(() => {
+                            button.innerHTML = originalText;
+                            button.disabled = false;
+                        }, 1200);
+                    }
+                });
+            });
+        });
+
+        function resetFilters() {
+            document.querySelector('.category-badge[data-category="all"]').click();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'name';
+        }
+    </script>
+</body>
+</html>

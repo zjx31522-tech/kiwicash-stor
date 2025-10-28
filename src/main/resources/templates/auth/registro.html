@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Registro - Kiwicash</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --kiwicash-primary: #2563eb;
+            --kiwicash-secondary: #f59e0b;
+            --kiwicash-accent: #10b981;
+            --kiwicash-dark: #1e293b;
+            --kiwicash-light: #f8fafc;
+            --kiwicash-gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --kiwicash-gradient-secondary: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --kiwicash-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+            --kiwicash-shadow-hover: 0 25px 50px rgba(37, 99, 235, 0.25);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .float-animation { animation: float 4s ease-in-out infinite; }
+        .typewriter {
+            overflow: hidden;
+            border-right: 3px solid var(--kiwicash-primary);
+            white-space: nowrap;
+            animation: typewriter 3s steps(40) 1s both, blink 0.8s infinite;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: var(--kiwicash-shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .register-left {
+            background: var(--kiwicash-gradient);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .register-right {
+            padding: 60px 40px;
+        }
+
+        .kiwicash-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .kiwicash-logo i {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-right: 15px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .benefit-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .benefit-icon {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: var(--kiwicash-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #e2e8f0;
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            color: var(--kiwicash-primary);
+        }
+
+        .btn-kiwicash {
+            background: var(--kiwicash-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 1.1rem;
+        }
+
+        .btn-kiwicash::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-kiwicash:hover::before {
+            left: 100%;
+        }
+
+        .btn-kiwicash:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        .password-strength {
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 8px;
+            background: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .strength-weak { background: #ef4444; width: 25%; }
+        .strength-fair { background: #f59e0b; width: 50%; }
+        .strength-good { background: #10b981; width: 75%; }
+        .strength-strong { background: #10b981; width: 100%; }
+
+        .strength-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .strength-weak-text { color: #ef4444; }
+        .strength-fair-text { color: #f59e0b; }
+        .strength-good-text { color: #10b981; }
+        .strength-strong-text { color: #10b981; }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #64748b;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--kiwicash-primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed {
+            background: var(--kiwicash-accent);
+            color: white;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--kiwicash-primary);
+        }
+
+        .form-group {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12">
+                <div class="register-container">
+                    <div class="row g-0">
+                        <!-- Left Side - Branding -->
+                        <div class="col-lg-6 d-none d-lg-block">
+                            <div class="register-left">
+                                <div class="floating-shapes">
+                                    <div class="shape" style="width: 120px; height: 120px; top: 15%; left: 15%; animation-delay: 0s;"></div>
+                                    <div class="shape" style="width: 80px; height: 80px; bottom: 25%; right: 15%; animation-delay: 2s;"></div>
+                                    <div class="shape" style="width: 100px; height: 100px; top: 60%; left: 75%; animation-delay: 4s;"></div>
+                                </div>
+                                
+                                <div class="text-center">
+                                    <div class="kiwicash-logo">
+                                        <i class="fas fa-kiwi-bird float-animation"></i>Kiwicash
+                                    </div>
+                                    <p class="lead mb-4 opacity-90 typewriter">Únete a la revolución tecnológica</p>
+                                    
+                                    <div class="benefit-item" data-aos="fade-right" data-aos-delay="200">
+                                        <div class="benefit-icon">
+                                            <i class="fas fa-gift"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Bienvenida Exclusiva</h6>
+                                            <small class="opacity-90">15% de descuento en tu primera compra</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="benefit-item" data-aos="fade-right" data-aos-delay="400">
+                                        <div class="benefit-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Acceso Prioritario</h6>
+                                            <small class="opacity-90">Nuevos lanzamientos antes que nadie</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="benefit-item" data-aos="fade-right" data-aos-delay="600">
+                                        <div class="benefit-icon">
+                                            <i class="fas fa-shipping-fast"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Envío Gratis</h6>
+                                            <small class="opacity-90">En compras superiores a S/50,000</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="benefit-item" data-aos="fade-right" data-aos-delay="800">
+                                        <div class="benefit-icon">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Programa de Puntos</h6>
+                                            <small class="opacity-90">Acumula puntos en cada compra</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Side - Register Form -->
+                        <div class="col-lg-6">
+                            <div class="register-right">
+                                <div class="text-center mb-5" data-aos="fade-left">
+                                    <h2 class="fw-bold text-dark mb-3">Crear Cuenta</h2>
+                                    <p class="text-muted">Comienza tu experiencia Kiwicash en minutos</p>
+                                </div>
+
+                                <!-- Progress Steps -->
+                                <div class="progress-steps" data-aos="fade-left" data-aos-delay="100">
+                                    <div class="step active">1</div>
+                                    <div class="step">2</div>
+                                    <div class="step">3</div>
+                                    <div class="step">4</div>
+                                </div>
+
+                                <!-- Mensajes Flash -->
+                                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" data-aos="fade-left" data-aos-delay="200" role="alert">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <span th:text="${error}"></span>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+
+                                <form th:action="@{/registro}" method="post" th:object="${registroRequest}" id="registerForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3" data-aos="fade-left" data-aos-delay="300">
+                                                <label for="nombre" class="form-label fw-semibold text-dark">Nombre</label>
+                                                <div class="form-group">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                        <input type="text" class="form-control" id="nombre" 
+                                                               th:field="*{nombre}" 
+                                                               placeholder="Tu nombre"
+                                                               required>
+                                                    </div>
+                                                </div>
+                                                <div th:if="${#fields.hasErrors('nombre')}" class="text-danger small mt-2">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                                    <span th:errors="*{nombre}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3" data-aos="fade-left" data-aos-delay="400">
+                                                <label for="apellido" class="form-label fw-semibold text-dark">Apellido</label>
+                                                <div class="form-group">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                                        <input type="text" class="form-control" id="apellido" 
+                                                               th:field="*{apellido}" 
+                                                               placeholder="Tu apellido"
+                                                               required>
+                                                    </div>
+                                                </div>
+                                                <div th:if="${#fields.hasErrors('apellido')}" class="text-danger small mt-2">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                                    <span th:errors="*{apellido}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3" data-aos="fade-left" data-aos-delay="500">
+                                        <label for="email" class="form-label fw-semibold text-dark">Email</label>
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                                <input type="email" class="form-control" id="email" 
+                                                       th:field="*{email}" 
+                                                       placeholder="tu@email.com"
+                                                       required>
+                                            </div>
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('email')}" class="text-danger small mt-2">
+                                            <i class="fas fa-exclamation-circle me-1"></i>
+                                            <span th:errors="*{email}"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3" data-aos="fade-left" data-aos-delay="600">
+                                        <label for="password" class="form-label fw-semibold text-dark">Contraseña</label>
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                                <input type="password" class="form-control" id="password" 
+                                                       th:field="*{password}" 
+                                                       placeholder="Mínimo 6 caracteres"
+                                                       required
+                                                       onkeyup="checkPasswordStrength(this.value)">
+                                                <button type="button" class="password-toggle" onclick="togglePassword()">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="password-strength">
+                                            <div class="strength-bar" id="passwordStrength"></div>
+                                        </div>
+                                        <div class="strength-text" id="passwordStrengthText"></div>
+                                        <div th:if="${#fields.hasErrors('password')}" class="text-danger small mt-2">
+                                            <i class="fas fa-exclamation-circle me-1"></i>
+                                            <span th:errors="*{password}"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3" data-aos="fade-left" data-aos-delay="700">
+                                                <label for="telefono" class="form-label fw-semibold text-dark">Teléfono</label>
+                                                <div class="form-group">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                                        <input type="tel" class="form-control" id="telefono" 
+                                                               th:field="*{telefono}"
+                                                               placeholder="+506 8888-9999">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-4" data-aos="fade-left" data-aos-delay="800">
+                                                <label for="direccion" class="form-label fw-semibold text-dark">Dirección</label>
+                                                <div class="form-group">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                                        <input type="text" class="form-control" id="direccion" 
+                                                               th:field="*{direccion}"
+                                                               placeholder="Tu dirección">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-check mb-4" data-aos="fade-left" data-aos-delay="900">
+                                        <input class="form-check-input" type="checkbox" id="terms" required>
+                                        <label class="form-check-label text-muted" for="terms">
+                                            Acepto los <a href="#" class="text-primary text-decoration-none">términos y condiciones</a> 
+                                            y la <a href="#" class="text-primary text-decoration-none">política de privacidad</a>
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="btn-kiwicash w-100 mb-3" data-aos="fade-left" data-aos-delay="1000" id="submitBtn">
+                                        <i class="fas fa-user-plus me-2"></i> Crear Cuenta
+                                    </button>
+                                </form>
+
+                                <div class="text-center" data-aos="fade-left" data-aos-delay="1100">
+                                    <p class="text-muted mb-0">¿Ya tienes cuenta? 
+                                        <a th:href="@{/login}" class="text-primary fw-semibold text-decoration-none">
+                                            Inicia sesión aquí
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({ duration: 1000, once: true });
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.querySelector('.password-toggle i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Password strength checker
+        function checkPasswordStrength(password) {
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('passwordStrengthText');
+            let strength = 0;
+            let text = '';
+            let textClass = '';
+            
+            if (password.length >= 6) strength += 25;
+            if (password.length >= 8) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            
+            strengthBar.className = 'strength-bar';
+            strengthText.className = 'strength-text';
+            
+            if (strength <= 25) {
+                strengthBar.classList.add('strength-weak');
+                text = 'Débil';
+                textClass = 'strength-weak-text';
+            } else if (strength <= 50) {
+                strengthBar.classList.add('strength-fair');
+                text = 'Regular';
+                textClass = 'strength-fair-text';
+            } else if (strength <= 75) {
+                strengthBar.classList.add('strength-good');
+                text = 'Buena';
+                textClass = 'strength-good-text';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                text = 'Fuerte';
+                textClass = 'strength-strong-text';
+            }
+            
+            strengthText.textContent = text;
+            strengthText.classList.add(textClass);
+        }
+
+        // Form validation and submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const termsCheckbox = document.getElementById('terms');
+            
+            // Update submit button state based on terms acceptance
+            termsCheckbox.addEventListener('change', function() {
+                submitBtn.disabled = !this.checked;
+            });
+            
+            // Initialize submit button as disabled
+            submitBtn.disabled = true;
+            
+            form.addEventListener('submit', function(e) {
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Add shake animation to invalid fields
+                    const invalidFields = form.querySelectorAll(':invalid');
+                    invalidFields.forEach(field => {
+                        field.style.animation = 'shake 0.5s ease-in-out';
+                        setTimeout(() => {
+                            field.style.animation = '';
+                        }, 500);
+                    });
+                } else {
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Creando Cuenta...';
+                    submitBtn.disabled = true;
+                }
+            });
+
+            // Real-time validation and step progression
+            const inputs = form.querySelectorAll('input[required]');
+            const steps = document.querySelectorAll('.step');
+            let currentStep = 0;
+            
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    if (this.value.trim() !== '') {
+                        // Mark step as completed
+                        if (index < steps.length - 1) {
+                            steps[index].classList.add('completed');
+                            if (index === currentStep) {
+                                currentStep++;
+                                steps[currentStep].classList.add('active');
+                            }
+                        }
+                    }
+                });
+                
+                input.addEventListener('focus', function() {
+                    this.parentElement.parentElement.style.transform = 'translateY(-2px)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.parentElement.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        // Shake animation for invalid fields
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

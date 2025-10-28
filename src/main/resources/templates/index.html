@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Kiwicash - Tecnología Premium</title>
+    
+    <!-- Meta Tags SEO -->
+    <meta name="description" content="Kiwicash - Tu tienda de tecnología premium. Encuentra laptops, smartphones, consolas y más al mejor precio. Envío gratis y garantía extendida.">
+    <meta name="keywords" content="tecnología, laptops, smartphones, consolas, audio, kiwi, ofertas">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    
+    <!-- CSS Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos@2.3.4/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary: #f59e0b;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --gradient-secondary: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+            --shadow-hover: 0 25px 50px rgba(37, 99, 235, 0.25);
+            --shadow-lg: 0 32px 64px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animaciones */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideInUp {
+            from { 
+                transform: translateY(50px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Utilidades */
+        .float-animation { animation: float 6s ease-in-out infinite; }
+        .pulse-animation { animation: pulse 3s ease-in-out infinite; }
+        .slide-in-up { animation: slideInUp 0.8s ease-out; }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        .typewriter {
+            overflow: hidden;
+            border-right: 3px solid var(--primary);
+            white-space: nowrap;
+            animation: typewriter 3s steps(40) 1s both, blink 0.8s infinite;
+        }
+
+        /* Navbar Mejorada */
+        .navbar-kiwicash {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 1rem 0;
+        }
+
+        .navbar-kiwicash.scrolled {
+            background: rgba(255, 255, 255, 0.98) !important;
+            box-shadow: var(--shadow);
+            padding: 0.5rem 0;
+        }
+
+        .navbar-brand-kiwicash {
+            font-weight: 800;
+            font-size: 2rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link-kiwicash {
+            position: relative;
+            font-weight: 600;
+            color: var(--dark) !important;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem !important;
+            border-radius: 12px;
+            margin: 0 0.25rem;
+        }
+
+        .nav-link-kiwicash::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--gradient);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link-kiwicash:hover::before,
+        .nav-link-kiwicash.active::before {
+            width: 80%;
+        }
+
+        .nav-link-kiwicash:hover {
+            background: rgba(37, 99, 235, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section Mejorada */
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 180px 0 120px;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            animation: float 10s ease-in-out infinite;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            padding: 12px 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            animation: slideInUp 0.8s ease-out;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+        }
+
+        /* Botones Mejorados */
+        .btn-kiwicash {
+            background: var(--gradient);
+            border: none;
+            border-radius: 15px;
+            padding: 16px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-kiwicash::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-kiwicash:hover::before {
+            left: 100%;
+        }
+
+        .btn-kiwicash:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            color: white;
+        }
+
+        .btn-outline-light {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Product Cards Mejoradas */
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            background: white;
+            position: relative;
+            height: 100%;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            z-index: 2;
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 250px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        .product-badges {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 3;
+        }
+
+        .discount-badge {
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .new-badge {
+            background: var(--accent);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .stock-badge {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 250px);
+        }
+
+        .product-category {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            color: var(--dark);
+        }
+
+        .product-description {
+            color: var(--gray);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .current-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .original-price {
+            font-size: 1rem;
+            color: var(--gray);
+            text-decoration: line-through;
+        }
+
+        .saving {
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .product-brand {
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .product-stock {
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .stock-low {
+            color: var(--danger);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .add-to-cart-btn:disabled {
+            background: var(--gray-light);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Secciones Mejoradas */
+        .section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .section-light {
+            background: var(--light);
+        }
+
+        .section-dark {
+            background: var(--darker);
+            color: white;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 1.25rem;
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 4rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Features Mejorados */
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+            border-radius: 50%;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .feature-description {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* Stats Counter */
+        .stats-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 80px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        /* Footer Mejorado */
+        .footer-kiwicash {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-kiwicash::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient);
+        }
+
+        .footer-content {
+            padding: 80px 0 40px;
+        }
+
+        .footer-brand {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-links h5 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Scroll to Top */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--gradient);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            font-size: 1.3rem;
+            text-decoration: none;
+        }
+
+        .scroll-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            
+            .navbar-brand-kiwicash {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Toast Notification */
+        .cart-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 260px;
+            max-width: 320px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1100;
+        }
+
+        .cart-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .cart-toast.success {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .cart-toast.success i {
+            color: #10b981;
+        }
+
+        .cart-toast.error {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .cart-toast.error i {
+            color: #ef4444;
+        }
+
+        .cart-toast span {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .cart-toast {
+                left: 50%;
+                right: initial;
+                transform: translate(-50%, -10px);
+                width: calc(100% - 40px);
+            }
+
+            .cart-toast.show {
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-kiwicash fixed-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-kiwicash" href="/">
+                <i class="fas fa-kiwi-bird"></i>
+                <span>Kiwicash</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash active" href="/">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/productos">Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/ofertas">
+                            <span class="badge bg-warning text-dark pulse-animation">🔥 Ofertas</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav ms-auto">
+                    <th:block th:if="${session.usuario != null}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-kiwicash dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2"></i> 
+                                <span th:text="${session.usuario.nombre}"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+                                <li th:if="${session.usuario.rol == 'ADMIN'}">
+                                    <a class="dropdown-item" href="/admin">
+                                        <i class="fas fa-cog me-2"></i>Panel Admin
+                                    </a>
+                                </li>
+                                <li><a class="dropdown-item" href="/perfil"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                                <li><a class="dropdown-item" href="/carrito">
+                                    <i class="fas fa-shopping-cart me-2"></i>Carrito
+                                    <span th:if="${carrito.totalItems > 0}" class="badge bg-primary ms-2" th:text="${carrito.totalItems}"></span>
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </th:block>
+                    
+                    <th:block th:unless="${session.usuario != null}">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-kiwicash" href="/login">
+                                <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-kiwicash ms-3" href="/registro">
+                                <i class="fas fa-user-plus me-2"></i>Registrarse
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="hero-badge">
+                        <i class="fas fa-rocket me-2"></i>Tecnología de Vanguardia
+                    </div>
+                    <h1 class="hero-title">Experiencia <span class="text-warning">Digital</span> Premium</h1>
+                    <p class="hero-subtitle">Descubre la mejor selección de tecnología con precios exclusivos y servicio excepcional. Calidad garantizada y entrega express.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/ofertas" class="btn btn-light btn-lg px-4 py-3 fw-bold">
+                            <i class="fas fa-bolt me-2"></i>Ver Ofertas
+                        </a>
+                        <a href="/productos" class="btn btn-outline-light btn-lg px-4 py-3 fw-bold">
+                            <i class="fas fa-laptop me-2"></i>Explorar Catálogo
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-delay="200">
+                    <img src="https://images.unsplash.com/photo-1496171367470-9ed9a91ea931?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                         alt="Tecnología Kiwicash" 
+                         class="img-fluid rounded-3 float-animation shadow-lg"
+                         style="max-height: 500px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 mb-4" data-aos="fade-up">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="15247">0</div>
+                        <div class="stat-label">Clientes Satisfechos</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="8936">0</div>
+                        <div class="stat-label">Productos Entregados</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="24">0</div>
+                        <div class="stat-label">Horas de Entrega</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="4.9">0</div>
+                        <div class="stat-label">Rating Promedio</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ofertas Especiales -->
+    <section class="section section-light" th:if="${ofertas.size() > 0}">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="section-title">🔥 Ofertas Destacadas</h2>
+                <p class="section-subtitle">Productos seleccionados con descuentos exclusivos por tiempo limitado</p>
+            </div>
+            <div class="row g-4">
+                <div th:each="producto, status : ${ofertas}" class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="product-card" data-aos="fade-up" th:attr="data-aos-delay=${status.index * 100}">
+                        <div class="product-image-container">
+                            <img th:src="${producto.imagenUrl}" 
+                                 th:alt="${producto.nombre}" 
+                                 class="product-image"
+                                 onerror="this.src='https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'">
+                            <div class="product-badges">
+                                <div class="discount-badge" th:if="${producto.esOferta}">
+                                    -<span th:text="${producto.descuento}"></span>% OFF
+                                </div>
+                                <div class="new-badge" th:if="${producto.stock <= 10 && producto.stock > 0}">
+                                    ¡Últimas unidades!
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-category" th:text="${producto.categoria}"></div>
+                            <h3 class="product-title" th:text="${producto.nombre}"></h3>
+                            <p class="product-description" th:text="${#strings.abbreviate(producto.descripcion, 120)}"></p>
+                            
+                            <div class="product-price">
+                                <span class="current-price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}"></span>
+                                <span th:if="${producto.precioOriginal}" class="original-price" 
+                                      th:text="'S/ ' + ${#numbers.formatDecimal(producto.precioOriginal, 1, 2)}"></span>
+                                <span th:if="${producto.precioOriginal}" class="saving" 
+                                      th:text="'Ahorras S/ ' + ${#numbers.formatDecimal(producto.precioOriginal - producto.precio, 1, 2)}"></span>
+                            </div>
+                            
+                            <div class="product-meta">
+                                <span class="product-brand" th:text="${producto.marca}"></span>
+                                <span th:classappend="${producto.stock < 5} ? 'product-stock stock-low' : 'product-stock'" 
+                                      th:text="'Stock: ' + ${producto.stock}"></span>
+                            </div>
+                            
+                            <form th:action="@{/carrito/agregar}" method="post" class="add-to-cart-form">
+                                <input type="hidden" name="productoId" th:value="${producto.id}">
+                                <input type="hidden" name="cantidad" value="1">
+                                <button type="submit" class="add-to-cart-btn" th:disabled="${producto.stock <= 0}">
+                                    <i class="fas fa-cart-plus me-2"></i>
+                                    <span th:text="${producto.stock > 0} ? 'Agregar al Carrito' : 'Agotado'"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo Completo -->
+    <section class="section section-light">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="section-title">💻 Catálogo Completo</h2>
+                <p class="section-subtitle">Descubre nuestra amplia gama de productos tecnológicos de última generación</p>
+            </div>
+            <div class="row g-4" id="productosGrid">
+    <div th:each="producto : ${productos}" class="col-md-6 col-lg-4 col-xl-3">
+        <div class="product-card">
+            <div class="product-image-container">
+                <img th:src="${producto.imagenUrl}" 
+                     th:alt="${producto.nombre}" 
+                     class="product-image"
+                     onerror="this.src='https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'">
+                <div class="product-badges">
+                    <div class="discount-badge" th:if="${producto.esOferta}">
+                        -<span th:text="${producto.descuento}"></span>% OFF
+                    </div>
+                </div>
+            </div>
+            <div class="product-info">
+                <div class="product-category" th:text="${producto.categoria}"></div>
+                <h3 class="product-title" th:text="${producto.nombre}"></h3>
+                <p class="product-description" th:text="${#strings.abbreviate(producto.descripcion, 100)}"></p>
+                
+                <div class="product-price">
+                    <span class="current-price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}"></span>
+                    <span th:if="${producto.precioOriginal}" class="original-price" 
+                          th:text="'S/ ' + ${#numbers.formatDecimal(producto.precioOriginal, 1, 2)}"></span>
+                </div>
+                
+                <div class="product-meta">
+                    <span class="product-brand" th:text="${producto.marca}"></span>
+                    <span class="product-stock" th:text="'Stock: ' + ${producto.stock}"></span>
+                </div>
+                
+                <form th:action="@{/carrito/agregar}" method="post" class="add-to-cart-form">
+                    <input type="hidden" name="productoId" th:value="${producto.id}">
+                    <input type="hidden" name="cantidad" value="1">
+                    <button type="submit" class="add-to-cart-btn">
+                        <i class="fas fa-cart-plus me-2"></i>Agregar al Carrito
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+            
+            <div class="text-center mt-5" data-aos="fade-up">
+                <a href="/productos" class="btn btn-kiwicash btn-lg px-5 py-3">
+                    <i class="fas fa-eye me-2"></i>Ver Todos los Productos
+                    <span class="badge bg-light text-dark ms-2" th:text="${totalProductos}"></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficios -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="section-title">🌟 ¿Por Qué Elegirnos?</h2>
+                <p class="section-subtitle">La mejor experiencia de compra en tecnología garantizada</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h3 class="feature-title">Entrega Express</h3>
+                        <p class="feature-description">Recibe tus productos en 24-48 horas con seguimiento en tiempo real y notificaciones instantáneas.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Garantía Extendida</h3>
+                        <p class="feature-description">Todos nuestros productos incluyen garantía oficial y soporte técnico especializado por 12 meses.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3 class="feature-title">Soporte 24/7</h3>
+                        <p class="feature-description">Equipo de soporte disponible las 24 horas para resolver cualquier duda o inconveniente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-kiwicash">
+        <div class="footer-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-4 mb-4">
+                        <div class="footer-brand">
+                            <i class="fas fa-kiwi-bird me-2"></i>Kiwicash
+                        </div>
+                        <p class="text-light opacity-80 mb-4">Tu destino premium para tecnología de vanguardia. Calidad, confianza y servicio excepcional en cada compra.</p>
+                        <div class="social-links">
+                            <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-6 mb-4">
+                        <div class="footer-links">
+                            <h5>Enlaces</h5>
+                            <a href="/">Inicio</a>
+                            <a href="/productos">Productos</a>
+                            <a href="/ofertas">Ofertas</a>
+                            <a href="/carrito">Carrito</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6 mb-4">
+                        <div class="footer-links">
+                            <h5>Soporte</h5>
+                            <a href="#">Centro de Ayuda</a>
+                            <a href="#">Política de Envíos</a>
+                            <a href="#">Garantías</a>
+                            <a href="#">Contacto</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 mb-4">
+                        <div class="footer-links">
+                            <h5>Contacto</h5>
+                            <div class="text-light opacity-80">
+                                <p><i class="fas fa-phone me-2"></i>+51 999 999 999</p>
+                                <p><i class="fas fa-envelope me-2"></i>info@kiwicash.cr</p>
+                                <p><i class="fas fa-map-marker-alt me-2"></i>Lima, Perú</p>
+                                <p><i class="fas fa-clock me-2"></i>Lun-Vie: 8:00 AM - 6:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p class="mb-0">&copy; 2024 Kiwicash. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top -->
+    <a href="#" class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-chevron-up"></i>
+    </a>
+
+    <!-- Toast Notification -->
+    <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
+        <i id="cartToastIcon" class="fas fa-check-circle me-2"></i>
+        <span id="cartToastMessage">Producto agregado al carrito</span>
+    </div>
+
+     <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos@2.3.4/aos.js"></script>
+
+    <script>
+        // Inicializar AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-kiwicash');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll to top
+        const scrollToTop = document.getElementById('scrollToTop');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                scrollToTop.classList.add('show');
+            } else {
+                scrollToTop.classList.remove('show');
+            }
+        });
+
+        scrollToTop.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Counter animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-count');
+                const duration = 2500;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        counter.textContent = Math.ceil(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target;
+                    }
+                };
+                updateCounter();
+            });
+        }
+
+        // Intersection Observer for counters
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) observer.observe(statsSection);
+
+        // Toast functionality
+        const cartToast = document.getElementById('cartToast');
+        const cartToastMessage = document.getElementById('cartToastMessage');
+        const cartToastIcon = document.getElementById('cartToastIcon');
+        let toastTimeoutId = null;
+
+        function showCartToast(type, message) {
+            if (!cartToast || !cartToastMessage || !cartToastIcon) return;
+            
+            cartToast.classList.remove('show', 'success', 'error');
+            cartToastMessage.textContent = message;
+            cartToastIcon.className = type === 'success' 
+                ? 'fas fa-check-circle me-2' 
+                : 'fas fa-exclamation-triangle me-2';
+            cartToast.classList.add(type);
+            
+            // Trigger reflow
+            void cartToast.offsetWidth;
+            
+            cartToast.classList.add('show');
+
+            if (toastTimeoutId) {
+                clearTimeout(toastTimeoutId);
+            }
+            toastTimeoutId = setTimeout(() => {
+                cartToast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Función para actualizar contador del carrito
+        function actualizarContadorCarrito(totalItems) {
+            let cartBadge = document.querySelector('.navbar .badge.bg-primary');
+            const cartLink = document.querySelector('a[href="/carrito"]');
+            
+            if (totalItems > 0) {
+                if (cartBadge) {
+                    cartBadge.textContent = totalItems;
+                } else if (cartLink) {
+                    cartBadge = document.createElement('span');
+                    cartBadge.className = 'badge bg-primary ms-2';
+                    cartBadge.textContent = totalItems;
+                    cartLink.appendChild(cartBadge);
+                }
+            } else if (cartBadge) {
+                cartBadge.remove();
+            }
+            
+            console.log('🛒 Contador actualizado:', totalItems);
+        }
+
+                                               // Add to cart functionality - SOLUCIÓN DEFINITIVA
+        document.addEventListener('DOMContentLoaded', function() {
+            const forms = document.querySelectorAll('.add-to-cart-form');
+            console.log('Formularios encontrados:', forms.length);
+            
+            forms.forEach(form => {
+                // Prevenir el comportamiento por defecto del formulario
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    console.log('Formulario enviado');
+                    
+                    const button = this.querySelector('button');
+                    const productoId = this.querySelector('input[name="productoId"]').value;
+                    const cantidad = this.querySelector('input[name="cantidad"]').value;
+                    
+                    console.log('Datos:', { productoId, cantidad });
+                    
+                    // Guardar estado original
+                    const originalHTML = button.innerHTML;
+                    
+                    // Mostrar loading
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Agregando...';
+                    button.disabled = true;
+                    
+                    // Crear FormData
+                    const formData = new FormData();
+                    formData.append('productoId', productoId);
+                    formData.append('cantidad', cantidad);
+                    
+                    // Enviar petición AJAX
+                    fetch('/carrito/agregar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams(formData)
+                    })
+                    .then(response => {
+                        console.log('Respuesta recibida, status:', response.status);
+                        if (!response.ok) {
+                            throw new Error('Error HTTP: ' + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Datos JSON:', data);
+                        
+                        if (data.success) {
+                            // Éxito
+                            button.innerHTML = '<i class="fas fa-check me-2"></i>¡Agregado!';
+                            showCartToast('success', data.message || 'Producto agregado al carrito');
+                            
+                            // Actualizar contador
+                            if (data.totalItems !== undefined) {
+                                actualizarContadorCarrito(data.totalItems);
+                            }
+                        } else {
+                            // Error del servidor
+                            button.innerHTML = '<i class="fas fa-times me-2"></i>Error';
+                            showCartToast('error', data.message || 'Error al agregar producto');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error completo:', error);
+                        button.innerHTML = '<i class="fas fa-times me-2"></i>Error';
+                        showCartToast('error', 'Error de conexión: ' + error.message);
+                    })
+                    .finally(() => {
+                        // Restaurar después de 2 segundos
+                        setTimeout(() => {
+                            button.innerHTML = originalHTML;
+                            button.disabled = false;
+                        }, 2000);
+                    });
+                    
+                    return false; // Prevenir envío adicional
+                });
+            });
+        });
+
+            // Product card hover effects
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-12px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Parallax effect for hero section
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const hero = document.querySelector('.hero-section');
+                if (hero) {
+                    hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+                }
+            });
+        
+        // Loading states
+        function showLoading() {
+            document.body.classList.add('loading');
+        }
+
+        function hideLoading() {
+            document.body.classList.remove('loading');
+        }
+
+        console.log('Kiwicash - Tecnología Premium 🚀');
+    </script>
+</body>
+</html>

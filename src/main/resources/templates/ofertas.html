@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Ofertas Especiales - Kiwicash</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --kiwicash-primary: #2563eb;
+            --kiwicash-secondary: #f59e0b;
+            --kiwicash-accent: #10b981;
+            --kiwicash-dark: #1e293b;
+            --kiwicash-light: #f8fafc;
+            --kiwicash-gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --kiwicash-gradient-secondary: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --kiwicash-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+            --kiwicash-shadow-hover: 0 25px 50px rgba(37, 99, 235, 0.25);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.8); }
+        }
+
+        @keyframes countdown {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .float-animation { animation: float 3s ease-in-out infinite; }
+        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        .countdown-animation { animation: countdown 1s ease-in-out infinite; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--kiwicash-light);
+        }
+
+        .navbar-kiwicash {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar-kiwicash.scrolled {
+            background: rgba(255, 255, 255, 0.98) !important;
+            box-shadow: var(--kiwicash-shadow);
+        }
+
+        .navbar-brand-kiwicash {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: var(--kiwicash-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link-kiwicash {
+            position: relative;
+            font-weight: 600;
+            color: var(--kiwicash-dark) !important;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem !important;
+            border-radius: 10px;
+        }
+
+        .nav-link-kiwicash::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--kiwicash-gradient);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link-kiwicash:hover::before,
+        .nav-link-kiwicash.active::before {
+            width: 80%;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            color: white;
+            padding: 120px 0 80px;
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.1)" points="0,1000 1000,0 1000,1000"/></svg>');
+        }
+
+        .countdown-banner {
+            background: var(--kiwicash-gradient-secondary);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .countdown-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .countdown-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .offer-badge {
+            background: var(--kiwicash-gradient-secondary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 2;
+        }
+
+        .hot-offer {
+            position: relative;
+            border: 3px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        var(--kiwicash-gradient-secondary) border-box;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            background: white;
+            position: relative;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--kiwicash-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--kiwicash-shadow-hover);
+        }
+
+        .product-image {
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        .discount-badge {
+            background: var(--kiwicash-gradient-secondary);
+            color: white;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.9em;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            z-index: 2;
+        }
+
+        .price-tag {
+            background: var(--kiwicash-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-size: 1.5em;
+        }
+
+        .original-price {
+            color: #64748b;
+            text-decoration: line-through;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .savings-badge {
+            background: var(--kiwicash-accent);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .btn-kiwicash {
+            background: var(--kiwicash-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-kiwicash::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-kiwicash:hover::before {
+            left: 100%;
+        }
+
+        .btn-kiwicash:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-hot {
+            background: var(--kiwicash-gradient-secondary);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-hot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            color: var(--kiwicash-dark);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--kiwicash-primary);
+            color: white;
+            border-color: var(--kiwicash-primary);
+            transform: translateY(-2px);
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--kiwicash-gradient);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+            font-size: 1.2rem;
+        }
+
+        .scroll-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+        }
+
+        .urgency-badge {
+            background: #ef4444;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        .stock-progress {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .stock-progress-bar {
+            height: 100%;
+            background: var(--kiwicash-accent);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Toast Notification */
+        .cart-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 260px;
+            max-width: 320px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1100;
+        }
+
+        .cart-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .cart-toast.success {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .cart-toast.success i {
+            color: #10b981;
+        }
+
+        .cart-toast.error {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .cart-toast.error i {
+            color: #ef4444;
+        }
+
+        .cart-toast span {
+            font-weight: 600;
+            color: var(--kiwicash-dark);
+        }
+
+        @media (max-width: 768px) {
+            .cart-toast {
+                left: 50%;
+                right: initial;
+                transform: translate(-50%, -10px);
+                width: calc(100% - 40px);
+            }
+
+            .cart-toast.show {
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-kiwicash fixed-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-kiwicash" href="/">
+                <i class="fas fa-kiwi-bird me-2 float-animation"></i>Kiwicash
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash" href="/productos">Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-kiwicash active" href="/ofertas">
+                            <span class="badge bg-warning text-dark pulse-glow">🔥 Ofertas</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav ms-auto">
+                    <th:block th:if="${session.usuario != null}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-kiwicash dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2"></i> 
+                                <span th:text="${session.usuario.nombre}"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+                                <li><a class="dropdown-item" href="/perfil"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                                <li><a class="dropdown-item" href="/carrito">
+                                    <i class="fas fa-shopping-cart me-2"></i>Carrito
+                                    <span th:if="${carrito.totalItems > 0}" class="badge bg-primary ms-2" th:text="${carrito.totalItems}"></span>
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </th:block>
+                    
+                    <th:block th:unless="${session.usuario != null}">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-kiwicash" href="/login">
+                                <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-kiwicash ms-3" href="/registro">
+                                <i class="fas fa-user-plus me-2"></i>Registrarse
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8" data-aos="fade-right">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="urgency-badge me-3 countdown-animation">¡LIMITADO!</span>
+                        <span class="text-warning"><i class="fas fa-clock me-1"></i>Ofertas por tiempo limitado</span>
+                    </div>
+                    <h1 class="display-4 fw-bold mb-3">Ofertas Especiales</h1>
+                    <p class="lead mb-4 opacity-90">Descuentos exclusivos en productos seleccionados. ¡Aprovecha antes de que se agoten!</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <span class="badge bg-white text-dark fs-6"><i class="fas fa-bolt me-1"></i>Hasta 50% OFF</span>
+                        <span class="badge bg-white text-dark fs-6"><i class="fas fa-shipping-fast me-1"></i>Envío Gratis</span>
+                        <span class="badge bg-white text-dark fs-6"><i class="fas fa-gift me-1"></i>Garantía Extendida</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center" data-aos="fade-left" data-aos-delay="200">
+                    <div class="bg-white rounded-3 p-4 shadow-lg">
+                        <i class="fas fa-fire fa-4x text-warning mb-3 float-animation"></i>
+                        <h5 class="fw-bold text-dark">Ofertas Flash</h5>
+                        <p class="text-muted mb-0">Precios especiales por tiempo limitado</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Countdown Banner -->
+    <div class="container">
+        <div class="countdown-banner" data-aos="fade-up">
+            <div class="row text-center">
+                <div class="col-md-3 col-6">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">Días</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Horas</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Minutos</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Segundos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="container">
+        <div class="filter-buttons justify-content-center" data-aos="fade-up">
+            <button class="filter-btn active" data-filter="all">Todas las Ofertas</button>
+            <button class="filter-btn" data-filter="high-discount">Mayor Descuento</button>
+            <button class="filter-btn" data-filter="limited">Ofertas Flash</button>
+            <button class="filter-btn" data-filter="bestseller">Más Vendidos</button>
+        </div>
+    </div>
+
+    <!-- Hot Offers Section -->
+    <div class="container" th:if="${ofertas.size() > 0}">
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold text-dark" data-aos="fade-right">🔥 Ofertas Destacadas</h3>
+                    <span class="badge bg-warning text-dark fs-6" data-aos="fade-left">
+                        <span th:text="${ofertas.size()}"></span> productos en oferta
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="offersGrid">
+            <div th:each="producto, status : ${ofertas}" 
+                 class="col-md-6 col-lg-4 col-xl-3" 
+                 data-discount="${producto.descuento}"
+                 data-category="${producto.categoria}">
+                 
+                <div class="product-card h-100" 
+                     th:classappend="${producto.descuento > 20} ? 'hot-offer' : ''"
+                     data-aos="fade-up" 
+                     th:attr="data-aos-delay=${status.index * 100}">
+                     
+                    <div th:if="${producto.descuento > 30}" class="offer-badge">
+                        <i class="fas fa-bolt me-1"></i>FLASH
+                    </div>
+                    
+                    <div class="position-relative overflow-hidden">
+                        <div class="discount-badge">
+                            -<span th:text="${producto.descuento}"></span>%
+                        </div>
+                        <img th:src="${producto.imagenUrl}" 
+                             th:alt="${producto.nombre}" 
+                             class="product-image w-100"
+                             onerror="this.src='https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'">
+                    </div>
+                    
+                    <div class="card-body d-flex flex-column p-4">
+                        <h6 class="card-title fw-bold text-dark mb-2" th:text="${producto.nombre}"></h6>
+                        <p class="card-text small text-muted flex-grow-1" th:text="${#strings.abbreviate(producto.descripcion, 90)}"></p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="price" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}"></span>
+                                <span class="original-price" 
+                                      th:text="'S/' + ${#numbers.formatDecimal(producto.precioOriginal, 1, 2)}"></span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="savings-badge">
+                                    <i class="fas fa-piggy-bank me-1"></i>
+                                    Ahorras S/<span th:text="${#numbers.formatDecimal(producto.precioOriginal.doubleValue() - producto.precio.doubleValue(), 1, 2)}"></span>
+                                </span>
+                                <small class="text-muted fw-semibold">
+                                    <i class="fas fa-box me-1"></i>
+                                    <span th:text="'Stock: ' + ${producto.stock}"></span>
+                                </small>
+                            </div>
+
+                            <!-- Stock Progress Bar -->
+                            <div class="stock-progress" th:if="${producto.stock < 10}">
+                                <div class="stock-progress-bar" th:style="'width: ' + ${(producto.stock / 10) * 100} + '%;'"></div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <form th:action="@{/carrito/agregar}" method="post" class="add-to-cart-form flex-grow-1">
+                                    <input type="hidden" name="productoId" th:value="${producto.id}">
+                                    <input type="hidden" name="cantidad" value="1">
+                                    <button type="submit" class="btn-kiwicash w-100">
+                                        <i class="fas fa-cart-plus me-2"></i>Agregar
+                                    </button>
+                                </form>
+                                <button class="btn btn-outline-primary" onclick="showQuickView([[$productoid]])">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="container" th:unless="${ofertas.size() > 0}">
+        <div class="text-center py-5" data-aos="fade-up">
+            <div class="empty-state">
+                <i class="fas fa-tag fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted mb-3">No hay ofertas disponibles</h4>
+                <p class="text-muted mb-4">Vuelve pronto para descubrir nuevas ofertas especiales</p>
+                <a href="/productos" class="btn btn-kiwicash">
+                    <i class="fas fa-shopping-bag me-2"></i>Ver Todos los Productos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Special Banner -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="bg-gradient-primary text-white rounded-3 p-5 text-center" data-aos="zoom-in">
+                    <h3 class="fw-bold mb-3">🚀 Ofertas Exclusivas para Miembros</h3>
+                    <p class="mb-4 opacity-90">Regístrate hoy y recibe un 15% de descuento adicional en tu primera compra</p>
+                    <a href="/registro" class="btn btn-light btn-lg fw-bold">
+                        <i class="fas fa-gift me-2"></i>Obtener Descuento Extra
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top -->
+    <div class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
+        <i id="cartToastIcon" class="fas fa-check-circle me-2"></i>
+        <span id="cartToastMessage">Producto agregado al carrito</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({ duration: 800, once: true, offset: 100 });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-kiwicash');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll to top
+        const scrollToTop = document.getElementById('scrollToTop');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                scrollToTop.classList.add('show');
+            } else {
+                scrollToTop.classList.remove('show');
+            }
+        });
+
+        scrollToTop.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Toast functionality
+        const cartToast = document.getElementById('cartToast');
+        const cartToastMessage = document.getElementById('cartToastMessage');
+        const cartToastIcon = document.getElementById('cartToastIcon');
+        let toastTimeoutId = null;
+
+        function showCartToast(type, message) {
+            if (!cartToast || !cartToastMessage || !cartToastIcon) return;
+            
+            cartToast.classList.remove('show', 'success', 'error');
+            cartToastMessage.textContent = message;
+            cartToastIcon.className = type === 'success' 
+                ? 'fas fa-check-circle me-2' 
+                : 'fas fa-exclamation-triangle me-2';
+            cartToast.classList.add(type);
+            
+            // Trigger reflow
+            void cartToast.offsetWidth;
+            
+            cartToast.classList.add('show');
+
+            if (toastTimeoutId) {
+                clearTimeout(toastTimeoutId);
+            }
+            toastTimeoutId = setTimeout(() => {
+                cartToast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Countdown timer
+        function updateCountdown() {
+            const now = new Date();
+            const target = new Date();
+            target.setDate(now.getDate() + 3); // 3 days from now
+            target.setHours(23, 59, 59, 999); // End of day
+
+            const difference = target - now;
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+
+            if (difference < 0) {
+                clearInterval(countdownInterval);
+                document.querySelector('.countdown-banner').innerHTML = '<div class="text-center"><h4 class="mb-0">¡Ofertas Finalizadas!</h4></div>';
+            }
+        }
+
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const offerCards = document.querySelectorAll('#offersGrid .col-md-6');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+
+                    const filter = this.getAttribute('data-filter');
+
+                    offerCards.forEach(card => {
+                        const discount = parseInt(card.getAttribute('data-discount'));
+                        const category = card.getAttribute('data-category');
+
+                        let show = true;
+
+                        switch (filter) {
+                            case 'high-discount':
+                                show = discount > 20;
+                                break;
+                            case 'limited':
+                                show = discount > 30;
+                                break;
+                            case 'bestseller':
+                                show = category === 'Laptops' || category === 'Smartphones';
+                                break;
+                            case 'all':
+                            default:
+                                show = true;
+                        }
+
+                        if (show) {
+                            card.style.display = 'block';
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'translateY(0)';
+                            }, 50);
+                        } else {
+                            card.style.opacity = '0';
+                            card.style.transform = 'translateY(20px)';
+                            setTimeout(() => {
+                                card.style.display = 'none';
+                            }, 300);
+                        }
+                    });
+                });
+            });
+
+            // Add to cart functionality with toast
+            const forms = document.querySelectorAll('.add-to-cart-form');
+            forms.forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const button = this.querySelector('button');
+                    const productoId = this.querySelector('input[name="productoId"]').value;
+                    const cantidad = this.querySelector('input[name="cantidad"]').value;
+                    
+                    // Mostrar loading
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Agregando...';
+                    button.disabled = true;
+                    
+                    try {
+                        const response = await fetch('/carrito/agregar', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: `productoId=${productoId}&cantidad=${cantidad}`
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            button.innerHTML = '<i class="fas fa-check me-2"></i>¡Agregado!';
+                            button.style.background = 'var(--kiwicash-accent)';
+                            
+                            // Actualizar contador del carrito en el navbar
+                            const cartBadge = document.querySelector('.navbar .badge.bg-primary');
+                            if (cartBadge) {
+                                cartBadge.textContent = data.totalItems;
+                            }
+                            
+                            showCartToast('success', data.message || 'Producto agregado al carrito');
+                            
+                            setTimeout(() => {
+                                button.innerHTML = originalText;
+                                button.disabled = false;
+                                button.style.background = '';
+                            }, 2000);
+                        } else {
+                            button.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Error';
+                            button.style.background = 'var(--danger)';
+                            
+                            showCartToast('error', data.message || 'Error al agregar producto');
+                            
+                            setTimeout(() => {
+                                button.innerHTML = originalText;
+                                button.disabled = false;
+                                button.style.background = '';
+                            }, 3000);
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        button.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Error';
+                        button.style.background = 'var(--danger)';
+                        
+                        showCartToast('error', 'Error de conexión');
+                        
+                        setTimeout(() => {
+                            button.innerHTML = originalText;
+                            button.disabled = false;
+                            button.style.background = '';
+                        }, 3000);
+                    }
+                });
+            });
+        });
+
+        // Quick view function (placeholder)
+        function showQuickView(productId) {
+            alert('Vista rápida del producto ID: ' + productId + '\n\n¡Funcionalidad en desarrollo!');
+        }
+
+        // Stock urgency effect
+        document.addEventListener('DOMContentLoaded', function() {
+            const lowStockItems = document.querySelectorAll('.stock-progress');
+            lowStockItems.forEach(item => {
+                item.previousElementSibling.querySelector('small').classList.add('text-danger', 'fw-bold');
+            });
+        });
+    </script>
+</body>
+</html>

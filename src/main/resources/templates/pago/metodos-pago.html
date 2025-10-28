@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Métodos de Pago - Kiwicash</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --kiwicash-primary: #2563eb;
+            --kiwicash-secondary: #f59e0b;
+            --kiwicash-accent: #10b981;
+            --kiwicash-dark: #1e293b;
+            --kiwicash-light: #f8fafc;
+            --kiwicash-gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        }
+
+        .payment-method {
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover {
+            border-color: var(--kiwicash-primary);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            border-color: var(--kiwicash-primary);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+
+        .payment-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .card-input {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .card-input:focus {
+            border-color: var(--kiwicash-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-pagar {
+            background: var(--kiwicash-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .btn-pagar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 100px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="fas fa-kiwi-bird me-2"></i>Kiwicash
+            </a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 py-4">
+                        <h3 class="mb-0 fw-bold"><i class="fas fa-credit-card me-2 text-primary"></i>Método de Pago</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Métodos de Pago -->
+                        <div class="mb-4">
+                            <h5 class="fw-semibold mb-3">Selecciona tu método de pago</h5>
+                            
+                            <div class="payment-method" data-method="tarjeta">
+                                <div class="d-flex align-items-center">
+                                    <div class="payment-icon text-primary">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Tarjeta de Crédito/Débito</h6>
+                                        <p class="text-muted mb-0">Paga con tu tarjeta Visa, Mastercard o American Express</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="payment-method" data-method="paypal">
+                                <div class="d-flex align-items-center">
+                                    <div class="payment-icon text-primary">
+                                        <i class="fab fa-paypal"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">PayPal</h6>
+                                        <p class="text-muted mb-0">Paga de forma segura con tu cuenta PayPal</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="payment-method" data-method="efectivo">
+                                <div class="d-flex align-items-center">
+                                    <div class="payment-icon text-primary">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Pago en Efectivo</h6>
+                                        <p class="text-muted mb-0">Paga al momento de la entrega</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de Tarjeta -->
+                        <div id="tarjetaForm" class="d-none">
+                            <h5 class="fw-semibold mb-3">Información de la Tarjeta</h5>
+                            
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <label class="form-label fw-semibold">Número de Tarjeta</label>
+                                    <input type="text" class="form-control card-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Fecha de Expiración</label>
+                                    <input type="text" class="form-control card-input" placeholder="MM/AA">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">CVV</label>
+                                    <input type="text" class="form-control card-input" placeholder="123" maxlength="3">
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label class="form-label fw-semibold">Nombre en la Tarjeta</label>
+                                    <input type="text" class="form-control card-input" placeholder="JUAN PEREZ">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información de PayPal -->
+                        <div id="paypalForm" class="d-none text-center py-4">
+                            <i class="fab fa-paypal fa-4x text-primary mb-3"></i>
+                            <p class="text-muted">Serás redirigido a PayPal para completar tu pago de forma segura.</p>
+                        </div>
+
+                        <!-- Información de Efectivo -->
+                        <div id="efectivoForm" class="d-none text-center py-4">
+                            <i class="fas fa-money-bill-wave fa-4x text-success mb-3"></i>
+                            <p class="text-muted">Paga en efectivo cuando recibas tu pedido. Nuestro repartidor tendrá el cambio necesario.</p>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="/carrito" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>Volver al Carrito
+                            </a>
+                            <button id="btnPagar" class="btn btn-pagar" disabled>
+                                <i class="fas fa-lock me-2"></i>Procesar Pago
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen del Pedido -->
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h5 class="fw-bold mb-4">Resumen del Pedido</h5>
+                    
+                    <div th:each="item : ${carrito.items}" class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" th:text="${item.producto.nombre} + ' x' + ${item.cantidad}"></span>
+                        <span th:text="'S/ ' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}"></span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong class="text-primary fs-5" th:text="'S/ ' + ${#numbers.formatDecimal(carrito.total, 1, 2)}"></strong>
+                    </div>
+
+                    <!-- Información de Envío -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-semibold mb-3">Información de Envío</h6>
+                        <p class="text-muted small mb-1" th:text="${usuario.nombre} + ' ' + ${usuario.apellido}"></p>
+                        <p class="text-muted small mb-1" th:text="${usuario.direccion}"></p>
+                        <p class="text-muted small" th:text="${usuario.telefono}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let metodoSeleccionado = null;
+
+        // Selección de método de pago
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                // Remover selección anterior
+                document.querySelectorAll('.payment-method').forEach(m => {
+                    m.classList.remove('selected');
+                });
+                
+                // Seleccionar actual
+                this.classList.add('selected');
+                metodoSeleccionado = this.getAttribute('data-method');
+                
+                // Ocultar todos los formularios
+                document.getElementById('tarjetaForm').classList.add('d-none');
+                document.getElementById('paypalForm').classList.add('d-none');
+                document.getElementById('efectivoForm').classList.add('d-none');
+                
+                // Mostrar formulario correspondiente
+                document.getElementById(metodoSeleccionado + 'Form').classList.remove('d-none');
+                
+                // Habilitar botón de pago
+                document.getElementById('btnPagar').disabled = false;
+            });
+        });
+
+        // Procesar pago
+        document.getElementById('btnPagar').addEventListener('click', function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+            btn.disabled = true;
+
+            // Simular datos de pago
+            const datosPago = metodoSeleccionado === 'tarjeta' ? 'tarjeta_1234' : metodoSeleccionado;
+
+            fetch('/pago/procesar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `metodoPago=${metodoSeleccionado}&datosTarjeta=${datosPago}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/pago/completado?pedidoId=' + data.pedidoId;
+                } else {
+                    alert('Error en el pago: ' + data.message);
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al procesar el pago');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        });
+
+        // Formatear número de tarjeta
+        document.querySelector('input[placeholder="1234 5678 9012 3456"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ');
+            if (formattedValue) {
+                e.target.value = formattedValue;
+            }
+        });
+    </script>
+</body>
+</html>
